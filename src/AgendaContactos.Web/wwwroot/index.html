@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda de Contactos y Clientes — Formulario CRUD</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-content">
+      <div>
+        <p class="eyebrow">Sistema de Gestión de Registros</p>
+        <h1>Agenda de Contactos y Clientes</h1>
+        <p class="subtitle">Formulario Web CRUD con Base de Datos SQLite (ASP.NET Core)</p>
+      </div>
+      <div class="kpi-group" aria-label="Indicadores de la agenda">
+        <div class="kpi-pill">
+          <span class="kpi-label">Total registrados</span>
+          <strong id="totalCount" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">Mostrados</span>
+          <strong id="visibleCount" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-pill kpi-status">
+          <span class="kpi-label">Base de datos</span>
+          <strong id="dbStatus" class="kpi-value status-loading">Verificando...</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container workspace">
+    <section class="card form-card" aria-labelledby="formTitle">
+      <div class="card-header">
+        <div>
+          <h2 id="formTitle">Registrar Contacto</h2>
+          <p class="card-subtitle">Completa los campos obligatorios marcados con <span class="req">*</span>.</p>
+        </div>
+        <span id="modeBadge" class="badge badge-create">Nuevo Contacto</span>
+      </div>
+
+      <form id="contactForm" novalidate>
+        <input type="hidden" id="contactId" name="id" value="" />
+
+        <div class="form-group">
+          <label for="nombre">Nombre completo <span class="req">*</span></label>
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            placeholder="Ej. María Fernanda Pérez"
+            maxlength="120"
+            required
+            autocomplete="name"
+          />
+          <span class="field-error" id="error-nombre" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="telefono">Teléfono <span class="req">*</span></label>
+          <input
+            type="tel"
+            id="telefono"
+            name="telefono"
+            placeholder="Ej. 809-555-0142"
+            maxlength="30"
+            required
+            autocomplete="tel"
+          />
+          <span class="field-error" id="error-telefono" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="correo">Correo electrónico <span class="req">*</span></label>
+          <input
+            type="email"
+            id="correo"
+            name="correo"
+            placeholder="Ej. maria.perez@ejemplo.com"
+            maxlength="150"
+            required
+            autocomplete="email"
+          />
+          <span class="field-error" id="error-correo" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="empresa">Empresa</label>
+          <input
+            type="text"
+            id="empresa"
+            name="empresa"
+            placeholder="Ej. TechSoluciones RD"
+            maxlength="120"
+            autocomplete="organization"
+          />
+          <span class="field-error" id="error-empresa" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="direccion">Dirección</label>
+          <textarea
+            id="direccion"
+            name="direccion"
+            rows="2"
+            placeholder="Ej. Av. Abraham Lincoln #45, Santo Domingo"
+            maxlength="200"
+          ></textarea>
+          <span class="field-error" id="error-direccion" role="alert"></span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submitBtn" class="btn btn-primary">Guardar contacto</button>
+          <button type="button" id="cancelBtn" class="btn btn-secondary">Limpiar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card table-card" aria-labelledby="listTitle">
+      <div class="card-header">
+        <div>
+          <h2 id="listTitle">Consulta y Gestión de Registros</h2>
+          <p class="card-subtitle">Busca por ID, nombre, teléfono, correo, empresa o dirección.</p>
+        </div>
+      </div>
+
+      <form id="searchForm" class="search-bar" role="search">
+        <label for="searchInput" class="sr-only">Buscar contacto</label>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Buscar por nombre, correo, teléfono o empresa..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">Consultar</button>
+        <button type="button" id="showAllBtn" class="btn btn-secondary">Mostrar todos</button>
+      </form>
+
+      <div class="table-wrapper">
+        <table id="contactsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Teléfono</th>
+              <th>Correo</th>
+              <th>Empresa</th>
+              <th>Dirección</th>
+              <th class="col-actions">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="contactsBody"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="empty-state" hidden>
+        <p id="emptyStateText">No se encontraron contactos registrados.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="detailModalTitle">Detalle del Contacto</h3>
+        <button type="button" class="modal-close" id="closeDetailBtn" aria-label="Cerrar detalle">&times;</button>
+      </div>
+      <div class="modal-body">
+        <dl class="detail-list">
+          <div class="detail-row"><dt>ID</dt><dd id="detail-id"></dd></div>
+          <div class="detail-row"><dt>Nombre completo</dt><dd id="detail-nombre"></dd></div>
+          <div class="detail-row"><dt>Teléfono</dt><dd id="detail-telefono"></dd></div>
+          <div class="detail-row"><dt>Correo electrónico</dt><dd id="detail-correo"></dd></div>
+          <div class="detail-row"><dt>Empresa</dt><dd id="detail-empresa"></dd></div>
+          <div class="detail-row"><dt>Dirección</dt><dd id="detail-direccion"></dd></div>
+          <div class="detail-row"><dt>Fecha de creación</dt><dd id="detail-creacion"></dd></div>
+          <div class="detail-row"><dt>Última actualización</dt><dd id="detail-actualizacion"></dd></div>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="closeDetailFooterBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">Confirmar eliminación</h3>
+        <button type="button" class="modal-close" id="closeDeleteBtn" aria-label="Cerrar confirmación">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de que deseas borrar este registro de la base de datos?</p>
+        <div class="delete-preview">
+          <strong id="deleteTargetName"></strong>
+          <span id="deleteTargetEmail"></span>
+        </div>
+        <p class="warning-note">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Sí, borrar registro</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

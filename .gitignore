@@ -1,0 +1,23 @@
+# Build artifacts .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+publish/
+
+# Bases de datos SQLite generadas en tiempo de ejecución
+src/AgendaContactos.Web/data/*.db
+src/AgendaContactos.Web/data/*.db-shm
+src/AgendaContactos.Web/data/*.db-wal
+*.db
+*.db-shm
+*.db-wal
+
+# Logs y archivos temporales del sistema
+*.log
+.DS_Store
+Thumbs.db
